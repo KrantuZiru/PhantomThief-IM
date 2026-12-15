@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="theme_labels">
+        <item>Fool</item><item>Chariot</item><item>Lovers</item><item>Emperor</item>
+        <item>Priestess</item><item>Hermit</item><item>Empress</item><item>Justice</item>
+        <item>Death</item><item>Hanged</item><item>Judge.</item><item>Ember</item>
+    </string-array>
+    <string-array name="messenger_icon_labels"><item>IM</item><item>SNS</item></string-array>
+    <string-array name="mms_size_labels"><item>300kB</item><item>600kB</item><item>1MB</item><item>Unlimited</item></string-array>
+</resources>

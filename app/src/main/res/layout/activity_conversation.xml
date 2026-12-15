@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#000000">
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/messages"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_above="@id/inputArea"
+        android:layout_alignParentTop="true"
+        android:layout_marginBottom="6dp"
+        android:clipToPadding="false"
+        android:paddingTop="80dp" />
+
+    <!-- Input: torn white strip with the clip, preview strip, text box and SEND -->
+    <RelativeLayout
+        android:id="@+id/inputArea"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        android:paddingBottom="4dp">
+
+        <com.krantu.phantomthiefim.ui.views.InputBackgroundView
+            android:id="@+id/inputBackground"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_alignTop="@id/inputColumn"
+            android:layout_alignBottom="@id/inputColumn"
+            android:layout_marginStart="5dp"
+            android:layout_marginEnd="0dp"
+            android:layout_toStartOf="@id/send" />
+
+        <LinearLayout
+            android:id="@+id/inputColumn"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="15dp"
+            android:layout_marginEnd="10dp"
+            android:layout_toStartOf="@id/send"
+            android:orientation="vertical"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp">
+
+            <HorizontalScrollView
+                android:id="@+id/previewScroller"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:visibility="gone">
+                <LinearLayout
+                    android:id="@+id/previewContainer"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <ImageView
+                    android:id="@+id/clip"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:layout_marginTop="8dp"
+                    android:contentDescription="@string/attach_description"
+                    android:src="@drawable/clip_small" />
+                <EditText
+                    android:id="@+id/input"
+                    style="@style/PaperText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@null"
+                    android:hint="@string/message_hint"
+                    android:inputType="textCapSentences|textMultiLine"
+                    android:maxLines="5"
+                    android:minHeight="44dp"
+                    android:paddingStart="6dp"
+                    android:paddingEnd="6dp"
+                    android:textColor="#000000"
+                    android:textColorHint="#555555" />
+            </LinearLayout>
+            <!-- Characters left in the current text, and how many texts a long one becomes -->
+            <TextView
+                android:id="@+id/counter"
+                style="@style/PaperText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:layout_marginEnd="6dp"
+                android:textColor="#555555"
+                android:textSize="11sp"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/send"
+            android:layout_width="60dp"
+            android:layout_height="37.5dp"
+            android:layout_alignBottom="@id/inputColumn"
+            android:layout_alignParentEnd="true"
+            android:layout_marginStart="5dp"
+            android:layout_marginEnd="5dp"
+            android:layout_marginBottom="4dp"
+            android:contentDescription="@string/send_description"
+            android:src="@drawable/send2" />
+    </RelativeLayout>
+
+    <!-- Attach panel: torn black sheet on a strip of the theme colour -->
+    <com.krantu.phantomthiefim.ui.views.TornPanelView
+        android:id="@+id/mmsBack"
+        android:layout_width="match_parent"
+        android:layout_height="170dp"
+        android:layout_alignParentBottom="true"
+        android:clickable="true"
+        android:visibility="invisible" />
+    <RelativeLayout
+        android:id="@+id/mediaPanel"
+        android:layout_width="match_parent"
+        android:layout_height="140dp"
+        android:layout_alignParentBottom="true"
+        android:visibility="invisible">
+        <ImageView
+            android:id="@+id/closeMedia"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:layout_alignParentTop="true"
+            android:layout_alignParentEnd="true"
+            android:layout_marginTop="10dp"
+            android:layout_marginEnd="10dp"
+            android:contentDescription="@string/cancel"
+            android:rotation="45"
+            android:src="@drawable/plus" />
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerHorizontal="true"
+            android:layout_marginTop="40dp"
+            android:orientation="horizontal">
+            <LinearLayout android:id="@+id/mediaCamera" android:layout_width="80dp" android:layout_height="wrap_content" android:gravity="center_horizontal" android:orientation="vertical">
+                <ImageView android:layout_width="40dp" android:layout_height="40dp" android:layout_marginTop="10dp" android:contentDescription="@null" android:src="@drawable/camera" />
+                <TextView style="@style/PaperText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/media_camera" android:textSize="17sp" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/mediaImage" android:layout_width="80dp" android:layout_height="wrap_content" android:gravity="center_horizontal" android:orientation="vertical">
+                <ImageView android:layout_width="40dp" android:layout_height="40dp" android:layout_marginTop="10dp" android:contentDescription="@null" android:src="@drawable/image" />
+                <TextView style="@style/PaperText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/media_image" android:textSize="17sp" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/mediaCard" android:layout_width="80dp" android:layout_height="wrap_content" android:gravity="center_horizontal" android:orientation="vertical">
+                <ImageView android:layout_width="40dp" android:layout_height="40dp" android:layout_marginTop="10dp" android:contentDescription="@null" android:src="@drawable/file" />
+                <TextView style="@style/PaperText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/calling_card" android:textSize="17sp" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/mediaSchedule" android:layout_width="80dp" android:layout_height="wrap_content" android:gravity="center_horizontal" android:orientation="vertical">
+                <ImageView android:layout_width="40dp" android:layout_height="40dp" android:layout_marginTop="10dp" android:contentDescription="@null" android:src="@drawable/sending" />
+                <TextView style="@style/PaperText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/schedule" android:textSize="17sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </RelativeLayout>
+
+    <!-- Header -->
+    <ImageView
+        android:id="@+id/headerIM"
+        android:layout_width="107dp"
+        android:layout_height="80dp"
+        android:layout_alignParentStart="true"
+        android:layout_alignParentTop="true"
+        android:layout_marginStart="5dp"
+        android:background="@drawable/header_icon2"
+        android:contentDescription="@string/app_name" />
+    <ImageView
+        android:id="@+id/headerSNS"
+        android:layout_width="121.9dp"
+        android:layout_height="90dp"
+        android:layout_alignParentStart="true"
+        android:layout_alignParentTop="true"
+        android:background="@drawable/sns"
+        android:contentDescription="@string/app_name" />
+
+    <com.krantu.phantomthiefim.ui.views.HeaderAvatarView
+        android:id="@+id/headerAvatar"
+        android:layout_width="51.33dp"
+        android:layout_height="51.33dp"
+        android:layout_alignParentTop="true"
+        android:layout_marginStart="0dp"
+        android:layout_marginTop="10dp"
+        android:layout_toEndOf="@id/headerSNS" />
+    <com.krantu.phantomthiefim.ui.views.NameTagView
+        android:id="@+id/nameTag"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentTop="true"
+        android:layout_marginStart="10dp"
+        android:layout_marginTop="17dp"
+        android:layout_toEndOf="@id/headerAvatar" />
+
+    <com.krantu.phantomthiefim.ui.views.PopupShapeView
+        android:id="@+id/popup1"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="invisible" />
+    <com.krantu.phantomthiefim.ui.views.PopupShapeView
+        android:id="@+id/popup2"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="invisible" />
+</RelativeLayout>

@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#cc0000">
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/threads"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginStart="5dp"
+        android:clipToPadding="false"
+        android:paddingTop="80dp"
+        android:paddingBottom="24dp" />
+
+    <!-- Search bar (tap the IM logo) -->
+    <FrameLayout
+        android:id="@+id/searchBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="110dp"
+        android:layout_marginTop="58dp"
+        android:layout_marginEnd="14dp"
+        android:visibility="gone">
+        <EditText
+            android:id="@+id/searchInput"
+            style="@style/PaperText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@null"
+            android:hint="@string/search_hint"
+            android:imeOptions="actionSearch"
+            android:inputType="text"
+            android:paddingStart="16dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="10dp"
+            android:textColor="#000000"
+            android:textColorHint="#555555" />
+    </FrameLayout>
+
+    <ImageView
+        android:id="@+id/imageInfo"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_alignParentTop="true"
+        android:layout_alignParentEnd="true"
+        android:layout_marginTop="10dp"
+        android:layout_marginEnd="10dp"
+        android:contentDescription="@string/about_icon"
+        android:src="@drawable/info" />
+    <ImageView
+        android:id="@+id/imageSettings"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_alignParentTop="true"
+        android:layout_marginTop="10dp"
+        android:layout_toStartOf="@id/imageInfo"
+        android:contentDescription="@string/settings_icon"
+        android:src="@drawable/settings" />
+    <ImageView
+        android:id="@+id/imagePlus"
+        android:layout_width="35dp"
+        android:layout_height="35dp"
+        android:layout_alignParentTop="true"
+        android:layout_marginStart="10dp"
+        android:layout_marginTop="11.5dp"
+        android:layout_marginEnd="10dp"
+        android:layout_toStartOf="@id/imageSettings"
+        android:contentDescription="@string/new_conversation_icon"
+        android:src="@drawable/plus" />
+
+    <!-- First-run panels -->
+    <ScrollView
+        android:id="@+id/panelDefault"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="20dp"
+            android:layout_marginEnd="25dp"
+            android:orientation="vertical"
+            android:paddingTop="100dp">
+            <TextView
+                android:id="@+id/panelDefaultText"
+                style="@style/PaperText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/setAsDefault_text"
+                android:textAlignment="center"
+                android:textColor="#000000"
+                android:textSize="18sp" />
+            <ImageView
+                android:id="@+id/buttonSetDefault"
+                android:layout_width="225dp"
+                android:layout_height="150dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="30dp"
+                android:contentDescription="@string/setAsDefault_description"
+                android:src="@drawable/set_as_default_2lines" />
+        </LinearLayout>
+    </ScrollView>
+
+    <ScrollView
+        android:id="@+id/panelPermissions"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="20dp"
+            android:layout_marginEnd="25dp"
+            android:orientation="vertical"
+            android:paddingTop="100dp">
+            <TextView
+                style="@style/PaperText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/permissions_text"
+                android:textAlignment="center"
+                android:textColor="#000000"
+                android:textSize="18sp" />
+            <ImageView
+                android:id="@+id/buttonAllow"
+                android:layout_width="125.63dp"
+                android:layout_height="75dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="30dp"
+                android:contentDescription="@string/allow_permissions_description"
+                android:src="@drawable/allow" />
+        </LinearLayout>
+    </ScrollView>
+
+    <com.krantu.phantomthiefim.ui.views.PopupShapeView
+        android:id="@+id/popup1"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="invisible" />
+    <com.krantu.phantomthiefim.ui.views.PopupShapeView
+        android:id="@+id/popup2"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="invisible" />
+
+    <!-- Header: IM / SNS logo -->
+    <ImageView
+        android:id="@+id/headerIM"
+        android:layout_width="107dp"
+        android:layout_height="80dp"
+        android:layout_alignParentStart="true"
+        android:layout_alignParentTop="true"
+        android:layout_marginStart="5dp"
+        android:background="@drawable/header_icon2"
+        android:contentDescription="@string/app_name" />
+    <ImageView
+        android:id="@+id/headerSNS"
+        android:layout_width="121.9dp"
+        android:layout_height="90dp"
+        android:layout_alignParentStart="true"
+        android:layout_alignParentTop="true"
+        android:background="@drawable/sns"
+        android:contentDescription="@string/app_name" />
+</RelativeLayout>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Phantom Thief IM</string>
+    <string name="channel_name">Messages</string>
+    <string name="channel_description">New text and picture messages</string>
+    <string name="message_hint">Enter message…</string>
+    <string name="media_camera">Camera</string>
+    <string name="media_image">Image</string>
+    <string name="permissions_text">"Almost there. To show your conversations, this app needs to read and send texts, and to see your contacts for names and photos.
+
+The app has no internet access and doesn\'t track you."</string>
+    <string name="setAsDefault_text">"Android only lets one app handle your texts.
+
+Make Phantom Thief IM that app to get started. You can switch back any time in Settings."</string>
+    <string name="message_not_delivered">Message Not Delivered</string>
+    <string name="unknown_sender">Unknown sender</string>
+    <string name="settings_label1text">Show name and number on Messages screen</string>
+    <string name="settings_label2text">Enable fancy animations</string>
+    <string name="settings_label3text">Theme</string>
+    <string name="settings_label4text">Show date and time on Messages screen</string>
+    <string name="settings_label5text">Show name on Threads screen</string>
+    <string name="settings_label9text">Auto-resize MMS images</string>
+    <string name="settings_label10text">Maximum MMS size</string>
+    <string name="title_activity_about">About</string>
+    <string name="search_hint">Search messages…</string>
+    <string name="to_hint">Name or number…</string>
+    <string name="card_hint">Type your calling card…</string>
+    <string name="send">Send</string>
+    <string name="reply">Reply</string>
+    <string name="mark_read">Mark read</string>
+    <string name="pin">Pin</string>
+    <string name="unpin">Unpin</string>
+    <string name="delete">Delete</string>
+    <string name="copy">Copy</string>
+    <string name="schedule">Send later</string>
+    <string name="cancel">Cancel</string>
+    <string name="portrait_set">Set portrait</string>
+    <string name="portrait_clear">Clear portrait</string>
+    <string name="calling_card">Calling card</string>
+    <string name="widget_name">Phantom Thief IM threads</string>
+    <string name="settings_label_reactions">Show reactions as stamps</string>
+    <string name="settings_label_sounds">Message sound</string>
+    <string name="about_icon">About</string>
+    <string name="settings_icon">Settings</string>
+    <string name="new_conversation_icon">New conversation</string>
+    <string name="new_description">New message</string>
+    <string name="setAsDefault_description">Set as default</string>
+    <string name="allow_permissions_description">Allow permissions</string>
+    <string name="send_description">Send</string>
+    <string name="attach_description">Attach</string>
+</resources>

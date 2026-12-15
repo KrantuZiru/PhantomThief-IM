@@ -1,0 +1,18 @@
+.gradle/
+build/
+app/build/
+local.properties
+signing/
+*.jks
+keystore*.txt
+.idea/
+*.iml
+.kotlin/
+*.apk
+*.aab
+# the earlier binary patch of ngreenan's original APK: not ours to publish
+patched-apk/
+# reference copies of the original art: not ours to publish
+art/original/
+art/new/*
+!art/new/.gitkeep
