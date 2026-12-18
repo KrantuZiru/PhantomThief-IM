@@ -4,6 +4,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
 import android.provider.Telephony
+import com.krantu.phantomthiefim.Addresses
 import com.krantu.phantomthiefim.Prefs
 import com.krantu.phantomthiefim.R
 
@@ -161,19 +162,67 @@ object MessageStore {
     fun threadIdFor(ctx: Context, addresses: Collection<String>): Long =
         Telephony.Threads.getOrCreateThreadId(ctx, addresses.toSet())
 
-    /** Threads whose messages contain [q], with the matching text as the snippet. */
-    fun search(ctx: Context, q: String): List<ThreadItem> {
-        if (q.isBlank()) return threads(ctx)
-        val all = threads(ctx).associateBy { it.threadId }
-        val hits = LinkedHashMap<Long, Pair<String, Long>>()
-        ctx.contentResolver.query(Telephony.Sms.CONTENT_URI, arrayOf("thread_id", "body", "date"),
-            "body LIKE ?", arrayOf("%" + q.replace("%", "") + "%"), "date DESC LIMIT 200")?.use { c ->
-            while (c.moveToNext()) hits.putIfAbsent(c.getLong(0), (c.getString(1) ?: "") to c.getLong(2))
+    /** How many messages a thread has from [since] on, so a search result can be loaded however old it is. */
+    fun countSince(ctx: Context, threadId: Long, since: Long): Int {
+        var n = 0
+        runCatching { ctx.contentResolver.query(Telephony.Sms.CONTENT_URI, arrayOf("_id"), "thread_id = ? AND date >= ?", arrayOf(threadId.toString(), since.toString()), null)?.use { n += it.count } }
+        runCatching { ctx.contentResolver.query(Telephony.Mms.CONTENT_URI, arrayOf("_id"), "thread_id = ? AND date >= ?", arrayOf(threadId.toString(), (since / 1000).toString()), null)?.use { n += it.count } }
+        return n
+    }
+
+    /** People whose name or number matches [query] (chats first, then contacts never texted), then every matching message, newest first. */
+    fun search(ctx: Context, query: String): List<ThreadItem> {
+        val q = query.trim()
+        val chats = threads(ctx)
+        if (q.isEmpty()) return chats
+        // only something typed like a phone number is looked up in the numbers (so "50%" isn't)
+        val digits = q.filter(Char::isDigit).takeIf { d -> d.length >= 3 && q.all { it.isDigit() || it in " +-()." } }
+        val out = ArrayList<ThreadItem>()
+        chats.filterTo(out) { t ->
+            t.name.contains(q, true) || t.addresses.any { a ->
+                Contacts.displayName(ctx, a).contains(q, true) || (digits != null && a.filter(Char::isDigit).contains(digits))
+            }
         }
-        val byName = all.values.filter { it.name.contains(q, true) || it.addresses.any { a -> a.contains(q) } }
-        val out = LinkedHashMap<Long, ThreadItem>()
-        byName.forEach { out[it.threadId] = it }
-        hits.forEach { (tid, p) -> all[tid]?.let { t -> out.putIfAbsent(tid, t.copy(snippet = p.first, date = p.second)) } }
-        return out.values.toList()
+        val known = chats.filter { !it.isGroup }.mapTo(HashSet()) { Addresses.key(it.address) }
+        val contacts = if (digits == null) Contacts.search(ctx, q, 20)
+            else Contacts.search(ctx, "", Int.MAX_VALUE).filter { it.second.filter(Char::isDigit).contains(digits) }.take(20)
+        contacts.filter { Addresses.key(it.second) !in known }.forEach { (name, number) ->
+            // no chat yet, so no thread id: a negative one just keeps the row's look steady
+            out += ThreadItem(-1L - (Addresses.key(number).hashCode().toLong() and 0xffffffffL), listOf(number), name, null, number, 0L, true, false)
+        }
+        val byId = chats.associateBy { it.threadId }
+        out += messageHits(ctx, q).mapNotNull { h ->
+            byId[h.threadId]?.copy(snippet = if (h.mine) "You: ${h.body}" else h.body, date = h.date, read = true, pinned = false, match = q, hitKey = h.key)
+        }
+        return out
+    }
+
+    private class Hit(val key: String, val threadId: Long, val body: String, val date: Long, val mine: Boolean)
+
+    private fun messageHits(ctx: Context, q: String, limit: Int = 200): List<Hit> {
+        // LIKE only ignores case for plain English letters, so other alphabets are also tried in the usual capitalisations
+        val forms = (if (q.all { it.code < 128 }) listOf(q) else listOf(q, q.lowercase(), q.uppercase(), q.lowercase().replaceFirstChar(Char::uppercase))).distinct()
+        val args = forms.map { "%" + it.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%" }.toTypedArray()
+        fun like(col: String) = forms.joinToString(" OR ", "(", ")") { "$col LIKE ? ESCAPE '\\'" }
+        val hits = ArrayList<Hit>()
+        runCatching {
+            ctx.contentResolver.query(Telephony.Sms.CONTENT_URI, arrayOf("_id", "thread_id", "body", "date", "type"),
+                "type != ${Telephony.Sms.MESSAGE_TYPE_DRAFT} AND ${like("body")}", args, "date DESC LIMIT $limit")?.use { c ->
+                while (c.moveToNext()) hits += Hit("s" + c.getLong(0), c.getLong(1), c.getString(2) ?: "", c.getLong(3), !smsBox(c.getInt(4)).incoming)
+            }
+        }
+        // Picture messages and group chats keep their words in a separate table
+        runCatching {
+            val bodies = LinkedHashMap<Long, String>()
+            ctx.contentResolver.query(Uri.parse("content://mms/part"), arrayOf("mid", "text"),
+                "ct = 'text/plain' AND ${like("text")}", args, "_id DESC LIMIT $limit")?.use { c ->
+                while (c.moveToNext()) bodies.putIfAbsent(c.getLong(0), c.getString(1) ?: "")
+            }
+            if (bodies.isNotEmpty()) ctx.contentResolver.query(Telephony.Mms.CONTENT_URI, arrayOf("_id", "thread_id", "date", "msg_box"),
+                "_id IN (${bodies.keys.joinToString(",")}) AND m_type != 134 AND m_type != 136 AND msg_box != ${Telephony.Mms.MESSAGE_BOX_DRAFTS}", null, null)?.use { c ->
+                while (c.moveToNext()) hits += Hit("m" + c.getLong(0), c.getLong(1), bodies[c.getLong(0)].orEmpty(), c.getLong(2) * 1000, !mmsBox(c.getInt(3)).incoming)
+            }
+        }
+        return hits.sortedByDescending { it.date }.take(limit)
     }
 }

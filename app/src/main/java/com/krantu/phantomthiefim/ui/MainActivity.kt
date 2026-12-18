@@ -55,6 +55,7 @@ class MainActivity : AppCompatActivity() {
     private val adapter = ThreadAdapter()
     private var loadJob: Job? = null
     private var query = ""
+    private var shownQuery = ""
     private var portraitFor: ThreadItem? = null
     private val main = Handler(Looper.getMainLooper())
 
@@ -88,11 +89,25 @@ class MainActivity : AppCompatActivity() {
         b.imageInfo.setOnClickListener { pop(it); about() }
         val toggleSearch = View.OnClickListener { toggleSearch() }
         b.headerIM.setOnClickListener(toggleSearch); b.headerSNS.setOnClickListener(toggleSearch)
+        b.imageSearch.setOnClickListener { pop(it); toggleSearch() }
+        b.searchInput.setOnEditorActionListener { v, _, _ -> getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(v.windowToken, 0); true }
+        onBackPressedDispatcher.addCallback(this, searchBack)
         b.searchInput.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, a: Int, c: Int, d: Int) {}
             override fun onTextChanged(s: CharSequence?, a: Int, c: Int, d: Int) {}
             override fun afterTextChanged(s: Editable?) { query = s?.toString().orEmpty(); scheduleLoad() }
         })
+    }
+
+    /** Back closes the search first. */
+    private val searchBack = object : androidx.activity.OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() = toggleSearch()
+    }
+
+    override fun onRestoreInstanceState(state: Bundle) {
+        super.onRestoreInstanceState(state)
+        // turning the phone keeps the typed search, so keep its bar on screen too
+        if (b.searchInput.text.isNotEmpty() && b.searchBar.visibility != View.VISIBLE) toggleSearch()
     }
 
     override fun onStart() {
@@ -162,6 +177,8 @@ class MainActivity : AppCompatActivity() {
             val list = withContext(Dispatchers.IO) { runCatching { if (q.isBlank()) MessageStore.threads(this@MainActivity) else MessageStore.search(this@MainActivity, q) }.getOrDefault(emptyList()) }
             val first = adapter.itemCount == 0
             adapter.submit(list)
+            b.searchEmpty.visibility = if (q.isNotBlank() && list.isEmpty()) View.VISIBLE else View.GONE
+            if (q != shownQuery) { shownQuery = q; b.threads.scrollToPosition(0) }
             if (first && prefs.fancyAnimations && list.isNotEmpty()) {
                 b.threads.alpha = 0.5f; b.threads.animate().alpha(1f).setDuration(300).setInterpolator(DecelerateInterpolator()).start()
             }
@@ -170,6 +187,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun toggleSearch() {
         val show = b.searchBar.visibility != View.VISIBLE
+        if (show && b.threads.visibility != View.VISIBLE) return // still on the first-run panels
+        searchBack.isEnabled = show
         b.searchBar.visibility = if (show) View.VISIBLE else View.GONE
         val imm = getSystemService(InputMethodManager::class.java)
         if (show) { b.searchInput.requestFocus(); imm.showSoftInput(b.searchInput, 0); b.threads.setPadding(0, dp(110f).toInt(), 0, b.threads.paddingBottom) }
@@ -184,7 +203,10 @@ class MainActivity : AppCompatActivity() {
     // ----- Opening a thread: comic bursts from the tapped row -----
 
     private fun open(t: ThreadItem, row: View?) {
-        val intent = Intent(this, ConversationActivity::class.java).putExtra(ConversationActivity.EXTRA_THREAD, t.threadId)
+        val intent = Intent(this, ConversationActivity::class.java)
+        if (t.threadId < 0) intent.putExtra(ConversationActivity.EXTRA_ADDRESSES, t.addresses.toTypedArray()) // a contact with no chat yet
+        else intent.putExtra(ConversationActivity.EXTRA_THREAD, t.threadId)
+        t.hitKey?.let { intent.putExtra(ConversationActivity.EXTRA_HIT, it).putExtra(ConversationActivity.EXTRA_HIT_DATE, t.date) }
         if (!prefs.fancyAnimations || row == null) { startActivity(intent); return }
         // two bursts blow up from the tapped row: the theme colour, then the chat's own background
         val cx = b.threads.left + row.left + row.width * 0.4f; val cy = b.threads.top + row.top + row.height / 2f
@@ -325,7 +347,7 @@ class MainActivity : AppCompatActivity() {
                     })
             }
             h.itemView.setOnClickListener { open(t, h.itemView) }
-            h.itemView.setOnLongClickListener { menu(t); true }
+            h.itemView.setOnLongClickListener { if (t.threadId >= 0) menu(t); true }
         }
     }
 }

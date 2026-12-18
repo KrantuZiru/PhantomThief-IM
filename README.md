@@ -1,4 +1,4 @@
-# Phantom Thief IM (1.0)
+# Phantom Thief IM (1.1)
 
 A stylish SMS and picture-message app for Android 10–16, made of torn paper, crooked speech scraps,
 taped-up snapshots and a lightning cord that links the conversation.
@@ -30,7 +30,7 @@ Settings → Apps → Phantom Thief IM → ⋮ → **Allow restricted settings**
 - **Reaction stamps**: "Loved “…”"-style reaction texts from iPhones and Google Messages are drawn as stamps
   on the message they react to. Long-press a message → React to send one.
 - **Pinned threads** (dagger), **custom portraits** per contact, **mark read**, **delete** (long-press a thread).
-- **Search**: tap the IM logo.
+- **Search**: tap the magnifying glass (or the IM logo) to find people and messages. Tapping a message opens the chat right there.
 - **Send later**: clip → Send later (plain texts to one person).
 - **Home-screen widget** with the three latest threads.
 - **Colour shift**: a slider in Settings turns any theme round the colour wheel (long-press it to reset).

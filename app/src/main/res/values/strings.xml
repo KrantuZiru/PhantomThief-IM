@@ -22,7 +22,9 @@ Make Phantom Thief IM that app to get started. You can switch back any time in S
     <string name="settings_label9text">Auto-resize MMS images</string>
     <string name="settings_label10text">Maximum MMS size</string>
     <string name="title_activity_about">About</string>
-    <string name="search_hint">Search messages…</string>
+    <string name="search_hint">People or messages…</string>
+    <string name="search_icon">Search</string>
+    <string name="search_empty">Nothing found</string>
     <string name="to_hint">Name or number…</string>
     <string name="card_hint">Type your calling card…</string>
     <string name="send">Send</string>

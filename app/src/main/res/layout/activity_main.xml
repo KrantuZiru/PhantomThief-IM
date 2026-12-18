@@ -14,7 +14,21 @@
         android:paddingTop="80dp"
         android:paddingBottom="24dp" />
 
-    <!-- Search bar (tap the IM logo) -->
+    <TextView
+        android:id="@+id/searchEmpty"
+        style="@style/PaperText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="20dp"
+        android:layout_marginTop="130dp"
+        android:layout_marginEnd="25dp"
+        android:text="@string/search_empty"
+        android:textAlignment="center"
+        android:textColor="#000000"
+        android:textSize="18sp"
+        android:visibility="gone" />
+
+    <!-- Search bar (the magnifying glass, or tap the IM logo) -->
     <FrameLayout
         android:id="@+id/searchBar"
         android:layout_width="match_parent"
@@ -70,6 +84,15 @@
         android:layout_toStartOf="@id/imageSettings"
         android:contentDescription="@string/new_conversation_icon"
         android:src="@drawable/plus" />
+    <ImageView
+        android:id="@+id/imageSearch"
+        android:layout_width="38dp"
+        android:layout_height="38dp"
+        android:layout_alignParentTop="true"
+        android:layout_marginTop="11dp"
+        android:layout_toStartOf="@id/imagePlus"
+        android:contentDescription="@string/search_icon"
+        android:src="@drawable/search" />
 
     <!-- First-run panels -->
     <ScrollView

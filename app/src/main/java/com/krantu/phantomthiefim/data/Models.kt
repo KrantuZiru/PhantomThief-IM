@@ -13,6 +13,9 @@ data class ThreadItem(
     val date: Long,
     val read: Boolean,
     val pinned: Boolean,
+    /** Search results only: what was searched for, and the message it was found in (null for a person). */
+    val match: String? = null,
+    val hitKey: String? = null,
 ) {
     val address: String get() = addresses.firstOrNull() ?: ""
     val isGroup: Boolean get() = addresses.size > 1

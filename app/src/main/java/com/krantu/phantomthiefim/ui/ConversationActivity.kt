@@ -57,6 +57,9 @@ class ConversationActivity : AppCompatActivity() {
     companion object {
         const val EXTRA_THREAD = "thread_id"
         const val EXTRA_ADDRESSES = "addresses"
+        /** A search result: the message to open the chat at, and when it was sent. */
+        const val EXTRA_HIT = "hit"
+        const val EXTRA_HIT_DATE = "hit_date"
         /** Thread on screen right now: no notification for it. */
         @Volatile var visibleThread: Long = -1L
         private val thumbCache = android.util.LruCache<String, Bitmap>(40)
@@ -76,6 +79,8 @@ class ConversationActivity : AppCompatActivity() {
     private var limit = PAGE
     private var moreAvailable = false
     private var loadingOlder = false
+    private var hitKey: String? = null
+    private var hitDate = 0L
     private val main = Handler(Looper.getMainLooper())
 
     private val takePicture = registerForActivityResult(ActivityResultContracts.TakePicture()) { ok -> if (ok) cameraUri?.let(::addAttachment) }
@@ -161,12 +166,17 @@ class ConversationActivity : AppCompatActivity() {
             })
             finish(); return
         }
+        hitKey = i.getStringExtra(EXTRA_HIT); hitDate = i.getLongExtra(EXTRA_HIT_DATE, 0L)
+        i.removeExtra(EXTRA_HIT) // once only: turning the phone shouldn't jump back to it
         lifecycleScope.launch {
+            var reach = 0
             withContext(Dispatchers.IO) {
                 if (tid < 0) tid = MessageStore.threadIdFor(this@ConversationActivity, addrs)
                 if (addrs.isEmpty()) addrs = MessageStore.threadAddresses(this@ConversationActivity, tid)
+                if (hitKey != null) reach = MessageStore.countSince(this@ConversationActivity, tid, hitDate) + 50
             }
             if (tid != threadId) { limit = PAGE; moreAvailable = false }
+            if (reach > limit) limit = reach // far enough back to include the search result
             threadId = tid; addresses = addrs
             if (b.input.text.isEmpty()) prefs.draft(tid)?.let { b.input.setText(it); b.input.setSelection(it.length) }
             updateCounter()
@@ -313,7 +323,12 @@ class ConversationActivity : AppCompatActivity() {
             val keepTop = lm.findViewByPosition(keepPos)?.top ?: 0
             val before = adapter.itemCount
             adapter.submit(rows)
+            val hit = hitKey?.let { k ->
+                // a reaction is folded into the message it's about, so fall back to the nearest one in time
+                rows.indexOfFirst { it.spec.msg.key == k }.takeIf { it >= 0 } ?: rows.indices.minByOrNull { kotlin.math.abs(rows[it].spec.msg.date - hitDate) }
+            }
             when {
+                hit != null -> { hitKey = null; lm.scrollToPositionWithOffset(hit, b.messages.height / 3); flash(hit) }
                 // older messages were added above: stay on the one you were looking at
                 older && keepPos >= 0 -> lm.scrollToPositionWithOffset(keepPos + (rows.size - before), keepTop)
                 firstLoad || atBottom -> b.messages.scrollToPosition(rows.size - 1)
@@ -322,6 +337,15 @@ class ConversationActivity : AppCompatActivity() {
             if (firstLoad && prefs.fancyAnimations) { b.messages.alpha = 0f; b.messages.animate().alpha(1f).setDuration(250).start() }
             firstLoad = false
         }
+    }
+
+    /** Blinks a message twice, to point out the search result. */
+    private fun flash(pos: Int) {
+        b.messages.postDelayed({
+            b.messages.findViewHolderForAdapterPosition(pos)?.itemView?.let { v ->
+                android.animation.ObjectAnimator.ofFloat(v, View.ALPHA, 1f, 0.2f, 1f, 0.2f, 1f).setDuration(1100).start()
+            }
+        }, 350)
     }
 
     private fun thumb(uri: Uri, video: Boolean, maxW: Int, maxH: Int): Bitmap? {
