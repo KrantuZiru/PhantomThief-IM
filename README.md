@@ -64,8 +64,7 @@ Output: `app/build/outputs/apk/release/app-release.apk`. Release signing reads `
 (gitignored, never commit `signing/`).
 
 ## Credits & licences
-- Inspired by ngreenan's 2017 IM fan app (with Android 10 fixes by CakeKing64).
-  Unofficial fan project, not affiliated with or endorsed by any game publisher.
+- Inspired by ngreenan's 2017 IM app (with Android 10 fixes by CakeKing64).
 - MMS PDU code in `app/src/main/java/com/krantu/phantomthiefim/mms/pdu/` is from the Android Open Source Project
   (via klinker41/android-smsmms), Apache License 2.0.
 - Alegreya Sans font by Juan Pablo del Peral / Huerta Tipográfica, SIL Open Font License 1.1 (see `FONT-LICENSE.md`).

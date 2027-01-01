@@ -300,8 +300,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun about() {
         PaperDialog.message(this, getString(R.string.title_activity_about),
-            "Phantom Thief IM: an unofficial, fan-made messenger for texts and picture messages.\n\n" +
-            "Inspired by ngreenan's 2017 IM app. Not affiliated with or endorsed by any game publisher.\n\n" +
+            "Phantom Thief IM: a messenger for texts and picture messages.\n\n" +
+            "Inspired by ngreenan's 2017 IM app.\n\n" +
             "Everything stays on your phone: no accounts, no tracking, no crash reports.")
     }
 
